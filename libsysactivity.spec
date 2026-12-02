@@ -7,7 +7,7 @@
 Summary:	Library for retrieving statistics of the system`s activity
 Name:		libsysactivity
 Version:	0.6.3
-Release:	2
+Release:	3
 Group:		System/Libraries
 License:	LGPLv2+
 URL:		https://sourceforge.net/projects/libsysactivity/
