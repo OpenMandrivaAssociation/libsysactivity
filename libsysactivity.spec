@@ -15,6 +15,7 @@ Source0:	http://downloads.sourceforge.net/project/%{name}/0.6.x/%{name}-%{versio
 
 BuildRequires:	doxygen
 BuildRequires:	cmake
+BuildRequires:	make
 
 %description
 A lightweight library that retrieves statistics of the system's activity in a 
