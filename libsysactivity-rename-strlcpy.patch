@@ -1,0 +1,47 @@
+glibc 2.38 and later declare size_t strlcpy(). The Linux helper is a
+different function: it is void, and when the source does not fit it
+writes the terminator at dest[n] rather than dest[n - 1]. Keep that
+behavior under a private name. The macro covers the Linux callers.
+The BSD copies are not built here and keep their own helpers.
+
+kernel_version was a tentative definition in the header. Clang does
+not merge those into one symbol, so define it in utils.c.
+
+diff -up libsysactivity-0.6.3/src/Linux/utils.h.omv libsysactivity-0.6.3/src/Linux/utils.h
+--- libsysactivity-0.6.3/src/Linux/utils.h.omv
++++ libsysactivity-0.6.3/src/Linux/utils.h
+@@ -21,10 +21,11 @@
+ #ifndef UTILS_H_
+ #define UTILS_H_
+ 
+-int kernel_version;
++extern int kernel_version;
+ 
+ char* skip_values(char* pos, int number) SA_NONNULL;
+ char* skip_value(char* pos) SA_NONNULL SA_HOT;
+-SA_INLINE void strlcpy(char* __restrict__ dest, const char* __restrict__ src, const size_t n) SA_NONNULL;
++SA_INLINE void sa_strlcpy(char* __restrict__ dest, const char* __restrict__ src, const size_t n) SA_NONNULL;
++#define strlcpy sa_strlcpy
+ 
+ #endif /* UTILS_H_ */
+diff -up libsysactivity-0.6.3/src/Linux/utils.c.omv libsysactivity-0.6.3/src/Linux/utils.c
+--- libsysactivity-0.6.3/src/Linux/utils.c.omv
++++ libsysactivity-0.6.3/src/Linux/utils.c
+@@ -24,6 +24,8 @@
+ #include <ctype.h>
+ #include "utils.h"
+ 
++int kernel_version;
++
+ static void __attribute__ ((constructor)) set_kernel_version(void) {
+ 	struct utsname uts;
+ 	if (uname(&uts) != 0) {
+@@ -53,7 +55,7 @@
+ 	return pos;
+ }
+ 
+-SA_INLINE void strlcpy(char* __restrict__ dest, const char* __restrict__ src, const size_t n) {
++SA_INLINE void sa_strlcpy(char* __restrict__ dest, const char* __restrict__ src, const size_t n) {
+ 	strncpy(dest, src, n);
+ 	if (strlen(src) >= n)
+ 		dest[n] = '\0';

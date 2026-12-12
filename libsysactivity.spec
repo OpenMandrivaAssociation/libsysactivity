@@ -12,6 +12,7 @@ Group:		System/Libraries
 License:	LGPLv2+
 URL:		https://sourceforge.net/projects/libsysactivity/
 Source0:	http://downloads.sourceforge.net/project/%{name}/0.6.x/%{name}-%{version}.tar.gz
+Patch0:		libsysactivity-rename-strlcpy.patch
 
 BuildRequires:	doxygen
 BuildRequires:	cmake
@@ -40,7 +41,7 @@ The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %prep
-%setup -q
+%autosetup -p1
 
 %build
 %cmake 
